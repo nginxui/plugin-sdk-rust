@@ -297,6 +297,11 @@ pub struct HostSite {
     pub urls: Vec<String>,
     /// Configuration file relative to the nginx configuration directory.
     pub config_file: String,
+    /// Names of the `server_name` directives of the site as written in the
+    /// configuration, wildcard names, regular expressions and `_` included,
+    /// without duplicates and in configuration order. Empty when the host is
+    /// older than the field.
+    pub server_names: Vec<String>,
 }
 
 /// The reply to `host.certs.list`.

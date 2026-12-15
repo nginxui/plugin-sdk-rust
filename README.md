@@ -125,8 +125,10 @@ it makes the host fall back or treat it as "no opinion". Every handler trait is
 also implemented for `Arc<T>`, to keep a handle on state the plugin shares.
 
 `Plugin` has more builders: `configure` receives the settings on
-`plugin.configure`, `shutdown` runs on `plugin.shutdown`, `method` registers an
-extra inbound method such as a cron target, and `event` handles an event the
+`plugin.configure`, `test_settings` checks candidate settings on
+`plugin.settings.test` without applying them (declare `settings_schema.test` in
+the manifest as well), `shutdown` runs on `plugin.shutdown`, `method` registers
+an extra inbound method such as a cron target, and `event` handles an event the
 manifest subscribes to.
 
 ### HTTP API
@@ -363,6 +365,28 @@ impl DeployHandler for Cdn {
 }
 ```
 
+`req.locale` is the UI language code of the user who triggered the push, such
+as `zh_CN`, for a plugin that translates its messages. It is empty when nobody
+triggered the push, for example on an automatic renewal, and when an older host
+calls. Treat an empty or unknown locale as English.
+
+To check a target when it is saved, override `validate`, or `validate_request`
+to also get the locale and the certificate the target serves
+(`DeployValidateRequest`). The certificate comes without its private key, and it
+is `None` when the target serves all certificates, when the host cannot read it,
+or when an older host calls.
+
+### List configuration fields
+
+A field of a `configuration` form (notification channels, probes, storage
+backends, deploy targets, blocklist sources and discovery providers) may have
+the type `list` (`protocol::configuration_field::LIST`). Its value is still one
+string in `req.config`, holding a JSON array of strings such as `["a","b"]`:
+decode it with `serde_json::from_str::<Vec<String>>`, and treat a missing or
+empty value as an empty list. Released NGINX UI versions reject a manifest that
+uses `list` there, so set `min_nginx_ui_version` to the first release that
+supports it.
+
 ### Blocklists
 
 The host fetches every source a person configured from the manifest's
@@ -590,6 +614,7 @@ repository. `serde_json` is the only JSON codec: the messages get their
 | `plugin.initialize` | host → plugin | Handshake. The reply carries `api_version` and the implemented capabilities |
 | `plugin.initialized` | host → plugin | Notification. `host.*` calls are allowed from here on |
 | `plugin.configure` | host → plugin | New settings map |
+| `plugin.settings.test` | host → plugin | Optional. Test candidate settings without applying them |
 | `plugin.ping` | host → plugin | Liveness probe, replies `{}` |
 | `plugin.shutdown` | host → plugin | Finish in-flight work, then reply `{}` |
 | `plugin.exit` | host → plugin | Notification. Exit now |

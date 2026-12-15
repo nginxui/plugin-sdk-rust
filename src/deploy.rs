@@ -14,6 +14,9 @@ use crate::protocol::{
 /// The payload of `deploy.push`.
 pub type DeployRequest = DeployPushParams;
 
+/// The payload of `deploy.validate`.
+pub type DeployValidateRequest = DeployValidateParams;
+
 /// Pushes certificates to the kinds of target the manifest declares in its
 /// `deploy` block. `req.kind` is the target kind code and `req.config` holds
 /// the values of its form. The manifest must request the `cert.deploy`
@@ -27,7 +30,9 @@ pub trait DeployHandler: Send + Sync + 'static {
     /// a real push needs and says what it would do. Pushing a certificate the
     /// target already serves must succeed. Return [`Error::invalid_config`]
     /// for a bad field and any other error for a target failure. Never put
-    /// the private key in an error or a log line.
+    /// the private key in an error or a log line. `req.locale` is the language
+    /// for the message, empty when nobody triggered the push, such as after
+    /// an automatic renewal.
     async fn push(&self, ctx: &Context, req: DeployRequest) -> Result<String, Error>;
 
     /// Checks a target configuration without contacting the target. The
@@ -35,6 +40,19 @@ pub trait DeployHandler: Send + Sync + 'static {
     async fn validate(&self, ctx: &Context, kind: &str, config: &Config) -> Result<(), Error> {
         let _ = (ctx, kind, config);
         Err(Error::unsupported(method::DEPLOY_VALIDATE))
+    }
+
+    /// Like [`validate`](DeployHandler::validate) with the whole request, for
+    /// a handler that checks the configuration against the certificate the
+    /// target serves or answers in the language of the user. This is what the
+    /// SDK calls; the default forwards to `validate`, so implement one of the
+    /// two.
+    async fn validate_request(
+        &self,
+        ctx: &Context,
+        req: DeployValidateRequest,
+    ) -> Result<(), Error> {
+        self.validate(ctx, &req.kind, &req.config).await
     }
 }
 
@@ -62,6 +80,14 @@ impl<T: DeployHandler + ?Sized> DeployHandler for Arc<T> {
     async fn validate(&self, ctx: &Context, kind: &str, config: &Config) -> Result<(), Error> {
         (**self).validate(ctx, kind, config).await
     }
+
+    async fn validate_request(
+        &self,
+        ctx: &Context,
+        req: DeployValidateRequest,
+    ) -> Result<(), Error> {
+        (**self).validate_request(ctx, req).await
+    }
 }
 
 pub(crate) fn register(reg: &mut Registry, h: Arc<dyn DeployHandler>) {
@@ -76,10 +102,10 @@ pub(crate) fn register(reg: &mut Registry, h: Arc<dyn DeployHandler>) {
     let handler = h;
     reg.tracked(
         method::DEPLOY_VALIDATE,
-        move |ctx, params: DeployValidateParams| {
+        move |ctx, req: DeployValidateRequest| {
             let h = handler.clone();
             async move {
-                h.validate(&ctx, &params.kind, &params.config).await?;
+                h.validate_request(&ctx, req).await?;
                 empty()
             }
         },

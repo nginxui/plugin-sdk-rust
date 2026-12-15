@@ -32,6 +32,21 @@ pub struct DeployValidateRequest {
         ::prost::alloc::string::String,
         ::prost::alloc::string::String,
     >,
+    #[prost(message, optional, tag = "3")]
+    pub certificate: ::core::option::Option<DeployCertificateContext>,
+    #[prost(string, tag = "4")]
+    pub locale: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeployCertificateContext {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub domains: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "3")]
+    pub certificate_pem: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub not_after: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeployValidateResponse {}
@@ -48,6 +63,8 @@ pub struct DeployPushRequest {
     pub certificate: ::core::option::Option<DeployCertificate>,
     #[prost(bool, tag = "4")]
     pub dry_run: bool,
+    #[prost(string, tag = "5")]
+    pub locale: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeployCertificate {
@@ -512,6 +529,8 @@ pub struct HostSite {
     pub urls: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(string, tag = "4")]
     pub config_file: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "5")]
+    pub server_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HostCertsListRequest {}
@@ -630,6 +649,18 @@ pub struct PluginConfigureRequest {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PluginConfigureResponse {}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PluginSettingsTestRequest {
+    #[prost(message, optional, tag = "1")]
+    pub settings: ::core::option::Option<crate::pb::wkt::Struct>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PluginSettingsTestResponse {
+    #[prost(bool, tag = "1")]
+    pub ok: bool,
+    #[prost(string, tag = "2")]
+    pub message: ::prost::alloc::string::String,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PluginPingRequest {}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -760,6 +791,8 @@ pub struct Manifest {
     >,
     #[prost(message, repeated, tag = "33")]
     pub screenshots: ::prost::alloc::vec::Vec<ManifestScreenshot>,
+    #[prost(string, tag = "34")]
+    pub author: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ManifestScreenshot {
@@ -1079,6 +1112,13 @@ pub struct SettingsSchema {
     pub footer: ::prost::alloc::string::String,
     #[prost(message, repeated, tag = "3")]
     pub settings: ::prost::alloc::vec::Vec<SettingsField>,
+    #[prost(message, optional, tag = "4")]
+    pub test: ::core::option::Option<SettingsTest>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SettingsTest {
+    #[prost(int32, tag = "1")]
+    pub timeout_seconds: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SettingsField {
@@ -1096,6 +1136,8 @@ pub struct SettingsField {
     pub options: ::prost::alloc::vec::Vec<SettingsOption>,
     #[prost(bool, tag = "7")]
     pub required: bool,
+    #[prost(string, repeated, tag = "8")]
+    pub bound_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SettingsOption {

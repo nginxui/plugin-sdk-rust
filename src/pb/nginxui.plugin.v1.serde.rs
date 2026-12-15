@@ -3323,6 +3323,167 @@ impl<'de> serde::Deserialize<'de> for DeployCertificate {
         )
     }
 }
+impl serde::Serialize for DeployCertificateContext {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.domains.is_empty() {
+            len += 1;
+        }
+        if !self.certificate_pem.is_empty() {
+            len += 1;
+        }
+        if !self.not_after.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser =
+            serializer.serialize_struct("nginxui.plugin.v1.DeployCertificateContext", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.domains.is_empty() {
+            struct_ser.serialize_field("domains", &self.domains)?;
+        }
+        if !self.certificate_pem.is_empty() {
+            struct_ser.serialize_field("certificate_pem", &self.certificate_pem)?;
+        }
+        if !self.not_after.is_empty() {
+            struct_ser.serialize_field("not_after", &self.not_after)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DeployCertificateContext {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "domains",
+            "certificate_pem",
+            "certificatePem",
+            "not_after",
+            "notAfter",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            Domains,
+            CertificatePem,
+            NotAfter,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(
+                        &self,
+                        formatter: &mut std::fmt::Formatter<'_>,
+                    ) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "domains" => Ok(GeneratedField::Domains),
+                            "certificatePem" | "certificate_pem" => {
+                                Ok(GeneratedField::CertificatePem)
+                            }
+                            "notAfter" | "not_after" => Ok(GeneratedField::NotAfter),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DeployCertificateContext;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct nginxui.plugin.v1.DeployCertificateContext")
+            }
+
+            fn visit_map<V>(
+                self,
+                mut map_: V,
+            ) -> std::result::Result<DeployCertificateContext, V::Error>
+            where
+                V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut domains__ = None;
+                let mut certificate_pem__ = None;
+                let mut not_after__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Domains => {
+                            if domains__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("domains"));
+                            }
+                            domains__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CertificatePem => {
+                            if certificate_pem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificatePem"));
+                            }
+                            certificate_pem__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NotAfter => {
+                            if not_after__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notAfter"));
+                            }
+                            not_after__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DeployCertificateContext {
+                    name: name__.unwrap_or_default(),
+                    domains: domains__.unwrap_or_default(),
+                    certificate_pem: certificate_pem__.unwrap_or_default(),
+                    not_after: not_after__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct(
+            "nginxui.plugin.v1.DeployCertificateContext",
+            FIELDS,
+            GeneratedVisitor,
+        )
+    }
+}
 impl serde::Serialize for DeployPushRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -3343,6 +3504,9 @@ impl serde::Serialize for DeployPushRequest {
         if self.dry_run {
             len += 1;
         }
+        if !self.locale.is_empty() {
+            len += 1;
+        }
         let mut struct_ser =
             serializer.serialize_struct("nginxui.plugin.v1.DeployPushRequest", len)?;
         if !self.kind.is_empty() {
@@ -3357,6 +3521,9 @@ impl serde::Serialize for DeployPushRequest {
         if self.dry_run {
             struct_ser.serialize_field("dry_run", &self.dry_run)?;
         }
+        if !self.locale.is_empty() {
+            struct_ser.serialize_field("locale", &self.locale)?;
+        }
         struct_ser.end()
     }
 }
@@ -3366,7 +3533,14 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
     where
         D: serde::Deserializer<'de>,
     {
-        const FIELDS: &[&str] = &["kind", "config", "certificate", "dry_run", "dryRun"];
+        const FIELDS: &[&str] = &[
+            "kind",
+            "config",
+            "certificate",
+            "dry_run",
+            "dryRun",
+            "locale",
+        ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
@@ -3374,6 +3548,7 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
             Config,
             Certificate,
             DryRun,
+            Locale,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -3403,6 +3578,7 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
                             "config" => Ok(GeneratedField::Config),
                             "certificate" => Ok(GeneratedField::Certificate),
                             "dryRun" | "dry_run" => Ok(GeneratedField::DryRun),
+                            "locale" => Ok(GeneratedField::Locale),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -3426,6 +3602,7 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
                 let mut config__ = None;
                 let mut certificate__ = None;
                 let mut dry_run__ = None;
+                let mut locale__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -3452,6 +3629,12 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
                             }
                             dry_run__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Locale => {
+                            if locale__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("locale"));
+                            }
+                            locale__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -3462,6 +3645,7 @@ impl<'de> serde::Deserialize<'de> for DeployPushRequest {
                     config: config__.unwrap_or_default(),
                     certificate: certificate__,
                     dry_run: dry_run__.unwrap_or_default(),
+                    locale: locale__.unwrap_or_default(),
                 })
             }
         }
@@ -3715,6 +3899,12 @@ impl serde::Serialize for DeployValidateRequest {
         if !self.config.is_empty() {
             len += 1;
         }
+        if self.certificate.is_some() {
+            len += 1;
+        }
+        if !self.locale.is_empty() {
+            len += 1;
+        }
         let mut struct_ser =
             serializer.serialize_struct("nginxui.plugin.v1.DeployValidateRequest", len)?;
         if !self.kind.is_empty() {
@@ -3722,6 +3912,12 @@ impl serde::Serialize for DeployValidateRequest {
         }
         if !self.config.is_empty() {
             struct_ser.serialize_field("config", &self.config)?;
+        }
+        if let Some(v) = self.certificate.as_ref() {
+            struct_ser.serialize_field("certificate", v)?;
+        }
+        if !self.locale.is_empty() {
+            struct_ser.serialize_field("locale", &self.locale)?;
         }
         struct_ser.end()
     }
@@ -3732,12 +3928,14 @@ impl<'de> serde::Deserialize<'de> for DeployValidateRequest {
     where
         D: serde::Deserializer<'de>,
     {
-        const FIELDS: &[&str] = &["kind", "config"];
+        const FIELDS: &[&str] = &["kind", "config", "certificate", "locale"];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Kind,
             Config,
+            Certificate,
+            Locale,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -3765,6 +3963,8 @@ impl<'de> serde::Deserialize<'de> for DeployValidateRequest {
                         match value {
                             "kind" => Ok(GeneratedField::Kind),
                             "config" => Ok(GeneratedField::Config),
+                            "certificate" => Ok(GeneratedField::Certificate),
+                            "locale" => Ok(GeneratedField::Locale),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -3789,6 +3989,8 @@ impl<'de> serde::Deserialize<'de> for DeployValidateRequest {
             {
                 let mut kind__ = None;
                 let mut config__ = None;
+                let mut certificate__ = None;
+                let mut locale__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -3803,6 +4005,18 @@ impl<'de> serde::Deserialize<'de> for DeployValidateRequest {
                             }
                             config__ = Some(map_.next_value::<std::collections::BTreeMap<_, _>>()?);
                         }
+                        GeneratedField::Certificate => {
+                            if certificate__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificate"));
+                            }
+                            certificate__ = map_.next_value()?;
+                        }
+                        GeneratedField::Locale => {
+                            if locale__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("locale"));
+                            }
+                            locale__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -3811,6 +4025,8 @@ impl<'de> serde::Deserialize<'de> for DeployValidateRequest {
                 Ok(DeployValidateRequest {
                     kind: kind__.unwrap_or_default(),
                     config: config__.unwrap_or_default(),
+                    certificate: certificate__,
+                    locale: locale__.unwrap_or_default(),
                 })
             }
         }
@@ -9947,6 +10163,9 @@ impl serde::Serialize for HostSite {
         if !self.config_file.is_empty() {
             len += 1;
         }
+        if !self.server_names.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("nginxui.plugin.v1.HostSite", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -9960,6 +10179,9 @@ impl serde::Serialize for HostSite {
         if !self.config_file.is_empty() {
             struct_ser.serialize_field("config_file", &self.config_file)?;
         }
+        if !self.server_names.is_empty() {
+            struct_ser.serialize_field("server_names", &self.server_names)?;
+        }
         struct_ser.end()
     }
 }
@@ -9969,7 +10191,15 @@ impl<'de> serde::Deserialize<'de> for HostSite {
     where
         D: serde::Deserializer<'de>,
     {
-        const FIELDS: &[&str] = &["name", "status", "urls", "config_file", "configFile"];
+        const FIELDS: &[&str] = &[
+            "name",
+            "status",
+            "urls",
+            "config_file",
+            "configFile",
+            "server_names",
+            "serverNames",
+        ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
@@ -9977,6 +10207,7 @@ impl<'de> serde::Deserialize<'de> for HostSite {
             Status,
             Urls,
             ConfigFile,
+            ServerNames,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10006,6 +10237,7 @@ impl<'de> serde::Deserialize<'de> for HostSite {
                             "status" => Ok(GeneratedField::Status),
                             "urls" => Ok(GeneratedField::Urls),
                             "configFile" | "config_file" => Ok(GeneratedField::ConfigFile),
+                            "serverNames" | "server_names" => Ok(GeneratedField::ServerNames),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10029,6 +10261,7 @@ impl<'de> serde::Deserialize<'de> for HostSite {
                 let mut status__ = None;
                 let mut urls__ = None;
                 let mut config_file__ = None;
+                let mut server_names__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -10055,6 +10288,12 @@ impl<'de> serde::Deserialize<'de> for HostSite {
                             }
                             config_file__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ServerNames => {
+                            if server_names__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("serverNames"));
+                            }
+                            server_names__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10065,6 +10304,7 @@ impl<'de> serde::Deserialize<'de> for HostSite {
                     status: status__.unwrap_or_default(),
                     urls: urls__.unwrap_or_default(),
                     config_file: config_file__.unwrap_or_default(),
+                    server_names: server_names__.unwrap_or_default(),
                 })
             }
         }
@@ -11540,6 +11780,9 @@ impl serde::Serialize for Manifest {
         if !self.screenshots.is_empty() {
             len += 1;
         }
+        if !self.author.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("nginxui.plugin.v1.Manifest", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -11640,6 +11883,9 @@ impl serde::Serialize for Manifest {
         if !self.screenshots.is_empty() {
             struct_ser.serialize_field("screenshots", &self.screenshots)?;
         }
+        if !self.author.is_empty() {
+            struct_ser.serialize_field("author", &self.author)?;
+        }
         struct_ser.end()
     }
 }
@@ -11692,6 +11938,7 @@ impl<'de> serde::Deserialize<'de> for Manifest {
             "permission_reasons",
             "permissionReasons",
             "screenshots",
+            "author",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11729,6 +11976,7 @@ impl<'de> serde::Deserialize<'de> for Manifest {
             Conflicts,
             PermissionReasons,
             Screenshots,
+            Author,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -11795,6 +12043,7 @@ impl<'de> serde::Deserialize<'de> for Manifest {
                                 Ok(GeneratedField::PermissionReasons)
                             }
                             "screenshots" => Ok(GeneratedField::Screenshots),
+                            "author" => Ok(GeneratedField::Author),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -11847,6 +12096,7 @@ impl<'de> serde::Deserialize<'de> for Manifest {
                 let mut conflicts__ = None;
                 let mut permission_reasons__ = None;
                 let mut screenshots__ = None;
+                let mut author__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -12053,6 +12303,12 @@ impl<'de> serde::Deserialize<'de> for Manifest {
                             }
                             screenshots__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Author => {
+                            if author__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("author"));
+                            }
+                            author__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12092,6 +12348,7 @@ impl<'de> serde::Deserialize<'de> for Manifest {
                     conflicts: conflicts__.unwrap_or_default(),
                     permission_reasons: permission_reasons__.unwrap_or_default(),
                     screenshots: screenshots__.unwrap_or_default(),
+                    author: author__.unwrap_or_default(),
                 })
             }
         }
@@ -16208,6 +16465,230 @@ impl<'de> serde::Deserialize<'de> for PluginPingResponse {
         )
     }
 }
+impl serde::Serialize for PluginSettingsTestRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser =
+            serializer.serialize_struct("nginxui.plugin.v1.PluginSettingsTestRequest", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PluginSettingsTestRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &["settings"];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(
+                        &self,
+                        formatter: &mut std::fmt::Formatter<'_>,
+                    ) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PluginSettingsTestRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct nginxui.plugin.v1.PluginSettingsTestRequest")
+            }
+
+            fn visit_map<V>(
+                self,
+                mut map_: V,
+            ) -> std::result::Result<PluginSettingsTestRequest, V::Error>
+            where
+                V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PluginSettingsTestRequest {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct(
+            "nginxui.plugin.v1.PluginSettingsTestRequest",
+            FIELDS,
+            GeneratedVisitor,
+        )
+    }
+}
+impl serde::Serialize for PluginSettingsTestResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.ok {
+            len += 1;
+        }
+        if !self.message.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser =
+            serializer.serialize_struct("nginxui.plugin.v1.PluginSettingsTestResponse", len)?;
+        if self.ok {
+            struct_ser.serialize_field("ok", &self.ok)?;
+        }
+        if !self.message.is_empty() {
+            struct_ser.serialize_field("message", &self.message)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PluginSettingsTestResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &["ok", "message"];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Ok,
+            Message,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(
+                        &self,
+                        formatter: &mut std::fmt::Formatter<'_>,
+                    ) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ok" => Ok(GeneratedField::Ok),
+                            "message" => Ok(GeneratedField::Message),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PluginSettingsTestResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct nginxui.plugin.v1.PluginSettingsTestResponse")
+            }
+
+            fn visit_map<V>(
+                self,
+                mut map_: V,
+            ) -> std::result::Result<PluginSettingsTestResponse, V::Error>
+            where
+                V: serde::de::MapAccess<'de>,
+            {
+                let mut ok__ = None;
+                let mut message__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Ok => {
+                            if ok__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ok"));
+                            }
+                            ok__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Message => {
+                            if message__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("message"));
+                            }
+                            message__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PluginSettingsTestResponse {
+                    ok: ok__.unwrap_or_default(),
+                    message: message__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct(
+            "nginxui.plugin.v1.PluginSettingsTestResponse",
+            FIELDS,
+            GeneratedVisitor,
+        )
+    }
+}
 impl serde::Serialize for PluginShutdownRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -16823,6 +17304,9 @@ impl serde::Serialize for SettingsField {
         if self.required {
             len += 1;
         }
+        if !self.bound_to.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("nginxui.plugin.v1.SettingsField", len)?;
         if !self.key.is_empty() {
             struct_ser.serialize_field("key", &self.key)?;
@@ -16845,6 +17329,9 @@ impl serde::Serialize for SettingsField {
         if self.required {
             struct_ser.serialize_field("required", &self.required)?;
         }
+        if !self.bound_to.is_empty() {
+            struct_ser.serialize_field("bound_to", &self.bound_to)?;
+        }
         struct_ser.end()
     }
 }
@@ -16864,6 +17351,8 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
             "default",
             "options",
             "required",
+            "bound_to",
+            "boundTo",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -16875,6 +17364,7 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
             Default,
             Options,
             Required,
+            BoundTo,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -16907,6 +17397,7 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
                             "default" => Ok(GeneratedField::Default),
                             "options" => Ok(GeneratedField::Options),
                             "required" => Ok(GeneratedField::Required),
+                            "boundTo" | "bound_to" => Ok(GeneratedField::BoundTo),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -16933,6 +17424,7 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
                 let mut default__ = None;
                 let mut options__ = None;
                 let mut required__ = None;
+                let mut bound_to__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Key => {
@@ -16977,6 +17469,12 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
                             }
                             required__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::BoundTo => {
+                            if bound_to__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("boundTo"));
+                            }
+                            bound_to__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -16990,6 +17488,7 @@ impl<'de> serde::Deserialize<'de> for SettingsField {
                     default: default__,
                     options: options__.unwrap_or_default(),
                     required: required__.unwrap_or_default(),
+                    bound_to: bound_to__.unwrap_or_default(),
                 })
             }
         }
@@ -17130,6 +17629,9 @@ impl serde::Serialize for SettingsSchema {
         if !self.settings.is_empty() {
             len += 1;
         }
+        if self.test.is_some() {
+            len += 1;
+        }
         let mut struct_ser =
             serializer.serialize_struct("nginxui.plugin.v1.SettingsSchema", len)?;
         if !self.header.is_empty() {
@@ -17141,6 +17643,9 @@ impl serde::Serialize for SettingsSchema {
         if !self.settings.is_empty() {
             struct_ser.serialize_field("settings", &self.settings)?;
         }
+        if let Some(v) = self.test.as_ref() {
+            struct_ser.serialize_field("test", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -17150,13 +17655,14 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
     where
         D: serde::Deserializer<'de>,
     {
-        const FIELDS: &[&str] = &["header", "footer", "settings"];
+        const FIELDS: &[&str] = &["header", "footer", "settings", "test"];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Header,
             Footer,
             Settings,
+            Test,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -17185,6 +17691,7 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
                             "header" => Ok(GeneratedField::Header),
                             "footer" => Ok(GeneratedField::Footer),
                             "settings" => Ok(GeneratedField::Settings),
+                            "test" => Ok(GeneratedField::Test),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -17207,6 +17714,7 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
                 let mut header__ = None;
                 let mut footer__ = None;
                 let mut settings__ = None;
+                let mut test__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Header => {
@@ -17227,6 +17735,12 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
                             }
                             settings__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Test => {
+                            if test__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("test"));
+                            }
+                            test__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -17236,6 +17750,7 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
                     header: header__.unwrap_or_default(),
                     footer: footer__.unwrap_or_default(),
                     settings: settings__.unwrap_or_default(),
+                    test: test__,
                 })
             }
         }
@@ -17244,6 +17759,107 @@ impl<'de> serde::Deserialize<'de> for SettingsSchema {
             FIELDS,
             GeneratedVisitor,
         )
+    }
+}
+impl serde::Serialize for SettingsTest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.timeout_seconds != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("nginxui.plugin.v1.SettingsTest", len)?;
+        if self.timeout_seconds != 0 {
+            struct_ser.serialize_field("timeout_seconds", &self.timeout_seconds)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SettingsTest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &["timeout_seconds", "timeoutSeconds"];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            TimeoutSeconds,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(
+                        &self,
+                        formatter: &mut std::fmt::Formatter<'_>,
+                    ) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "timeoutSeconds" | "timeout_seconds" => {
+                                Ok(GeneratedField::TimeoutSeconds)
+                            }
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SettingsTest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct nginxui.plugin.v1.SettingsTest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SettingsTest, V::Error>
+            where
+                V: serde::de::MapAccess<'de>,
+            {
+                let mut timeout_seconds__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::TimeoutSeconds => {
+                            if timeout_seconds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("timeoutSeconds"));
+                            }
+                            timeout_seconds__ = Some(
+                                map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?
+                                    .0,
+                            );
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SettingsTest {
+                    timeout_seconds: timeout_seconds__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("nginxui.plugin.v1.SettingsTest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for StorageBackend {

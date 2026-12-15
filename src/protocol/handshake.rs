@@ -72,6 +72,28 @@ pub struct ConfigureParams {
     pub settings: Settings,
 }
 
+/// The payload of `plugin.settings.test`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SettingsTestParams {
+    /// Complete candidate values: the host has already put the stored secrets
+    /// in place of the redaction placeholder. The plugin must neither apply
+    /// nor keep them.
+    pub settings: Settings,
+}
+
+/// The reply to `plugin.settings.test`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SettingsTestResult {
+    /// Whether the candidate settings work.
+    pub ok: bool,
+    /// A short text for the person. It must not contain a credential, a
+    /// request header or a response body.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub message: String,
+}
+
 /// The reply to methods that have nothing to return, the JSON object `{}`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EmptyResult {}

@@ -27,10 +27,11 @@ use crate::protocol::{
 };
 use crate::{
     env, run_until, BlocklistHandler, BlocklistRequest, BlocklistResult, Context, DeployHandler,
-    DeployRequest, DiscoveryHandler, DiscoveryRequest, DiscoveryResult, Dns01Handler, Dns01Request,
-    LogSinkEntry, LogSinkHandler, McpHandler, McpRequest, McpResult, Network, NotifyHandler,
-    NotifyRequest, Options, Plugin, ProbeHandler, ProbeRequest, ProbeResult, StorageDeleteRequest,
-    StorageGetRequest, StorageHandler, StorageListRequest, StoragePutRequest,
+    DeployRequest, DeployValidateRequest, DiscoveryHandler, DiscoveryRequest, DiscoveryResult,
+    Dns01Handler, Dns01Request, LogSinkEntry, LogSinkHandler, McpHandler, McpRequest, McpResult,
+    Network, NotifyHandler, NotifyRequest, Options, Plugin, ProbeHandler, ProbeRequest,
+    ProbeResult, StorageDeleteRequest, StorageGetRequest, StorageHandler, StorageListRequest,
+    StoragePutRequest,
 };
 
 fn spec_dir() -> PathBuf {
@@ -277,12 +278,8 @@ impl DeployHandler for Scripted {
             .respond::<_, p::DeployPushResult>(method::DEPLOY_PUSH, &req)?
             .message)
     }
-    async fn validate(&self, _: &Context, kind: &str, config: &p::Config) -> Result<(), Error> {
-        let params = p::DeployValidateParams {
-            kind: kind.into(),
-            config: config.clone(),
-        };
-        self.respond::<_, EmptyResult>(method::DEPLOY_VALIDATE, &params)
+    async fn validate_request(&self, _: &Context, req: DeployValidateRequest) -> Result<(), Error> {
+        self.respond::<_, EmptyResult>(method::DEPLOY_VALIDATE, &req)
             .map(|_| ())
     }
 }
@@ -456,7 +453,12 @@ fn fixture(v: &Vector) -> Fixture {
             .discovery(scripted.clone())
             .log_sink(scripted.clone());
     }
+    let tester = scripted.clone();
     plugin = plugin
+        .test_settings(move |_ctx, settings| {
+            let tester = tester.clone();
+            async move { tester.respond(method::SETTINGS_TEST, &p::SettingsTestParams { settings }) }
+        })
         .configure(move |_ctx, settings| {
             let c = c.clone();
             async move {

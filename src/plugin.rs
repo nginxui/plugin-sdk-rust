@@ -17,11 +17,13 @@ use crate::logsink::LogSinkHandler;
 use crate::mcp::McpHandler;
 use crate::notify::NotifyHandler;
 use crate::probe::ProbeHandler;
-use crate::protocol::{capability, Error, EventNotification, Settings};
+use crate::protocol::{capability, Error, EventNotification, Settings, SettingsTestResult};
 use crate::storage::StorageHandler;
 
 pub(crate) type ConfigureFn =
     Arc<dyn Fn(Context, Settings) -> BoxFuture<Result<(), Error>> + Send + Sync>;
+pub(crate) type TestSettingsFn =
+    Arc<dyn Fn(Context, Settings) -> BoxFuture<Result<SettingsTestResult, Error>> + Send + Sync>;
 pub(crate) type ShutdownFn = Arc<dyn Fn(Context) -> BoxFuture<Result<(), Error>> + Send + Sync>;
 
 /// Declares what a plugin process implements.
@@ -65,6 +67,7 @@ pub struct Plugin {
     pub(crate) discovery: Option<Arc<dyn DiscoveryHandler>>,
     pub(crate) log_sink: Option<Arc<dyn LogSinkHandler>>,
     pub(crate) configure: Option<ConfigureFn>,
+    pub(crate) test_settings: Option<TestSettingsFn>,
     pub(crate) shutdown: Option<ShutdownFn>,
     pub(crate) methods: HashMap<String, RtHandler>,
     pub(crate) events: HashMap<String, EventFn>,
@@ -172,6 +175,27 @@ impl Plugin {
         Fut: Future<Output = Result<(), Error>> + Send + 'static,
     {
         self.configure = Some(Arc::new(move |ctx, settings| Box::pin(f(ctx, settings))));
+        self
+    }
+
+    /// Serves `plugin.settings.test`: it checks candidate settings without
+    /// applying or keeping them, for example by connecting with them. The
+    /// host fills in the stored secrets first, but only while the settings a
+    /// secret is bound to keep their saved values (`bound_to` of the secret,
+    /// every other setting when it lists none); otherwise the host refuses
+    /// the test and never calls this. The manifest must declare
+    /// `settings_schema.test` as well.
+    ///
+    /// The returned message is shown to the person: never put a credential, a
+    /// request header or a response body into it. [`Error::invalid_config`]
+    /// marks the setting at fault.
+    #[must_use]
+    pub fn test_settings<F, Fut>(mut self, f: F) -> Plugin
+    where
+        F: Fn(Context, Settings) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<SettingsTestResult, Error>> + Send + 'static,
+    {
+        self.test_settings = Some(Arc::new(move |ctx, settings| Box::pin(f(ctx, settings))));
         self
     }
 

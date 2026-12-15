@@ -12,8 +12,9 @@ use crate::protocol::{
     StorageGetParams, StorageListParams, StorageObject, StoragePutParams, StorageValidateParams,
 };
 use crate::{
-    full_chain_pem, valid_storage_key, Context, DeployHandler, DeployRequest, Error, Plugin,
-    StorageDeleteRequest, StorageGetRequest, StorageHandler, StorageListRequest, StoragePutRequest,
+    full_chain_pem, valid_storage_key, Context, DeployHandler, DeployRequest,
+    DeployValidateRequest, Error, Plugin, StorageDeleteRequest, StorageGetRequest, StorageHandler,
+    StorageListRequest, StoragePutRequest,
 };
 
 /// A `StorageHandler` that keeps objects in memory and reads and writes the
@@ -360,18 +361,24 @@ async fn deploy_push_reaches_the_handler() {
             not_after: "2026-12-20T08:15:00Z".into(),
         },
         dry_run: false,
+        locale: "zh_CN".into(),
     };
     let result = h.call(method::DEPLOY_PUSH, &params).await.unwrap();
     assert_eq!(result["message"], "uploaded to zone zone_123");
     let got = pushed.recv().await.unwrap();
     assert_eq!(got.certificate.private_key_pem, "KEY");
     assert!(!got.dry_run);
+    assert_eq!(got.locale, "zh_CN");
     assert_eq!(full_chain_pem(&got.certificate), "LEAF\nISSUER\n");
 
+    // Nobody triggered the push, for example on an automatic renewal.
+    params.locale = String::new();
     params.dry_run = true;
     let result = h.call(method::DEPLOY_PUSH, &params).await.unwrap();
     assert_eq!(result["message"], "zone zone_123 is reachable");
-    assert!(pushed.recv().await.unwrap().dry_run);
+    let got = pushed.recv().await.unwrap();
+    assert!(got.dry_run);
+    assert_eq!(got.locale, "");
 
     params.config = HashMap::new();
     let err = h.call(method::DEPLOY_PUSH, &params).await.unwrap_err();
@@ -401,6 +408,73 @@ async fn deploy_validate_uses_the_validator() {
     )
     .await
     .unwrap();
+}
+
+/// Implements the validator that takes the whole request.
+struct RequestValidatingDeployer {
+    inner: Deployer,
+    validated: mpsc::UnboundedSender<DeployValidateRequest>,
+}
+
+#[async_trait]
+impl DeployHandler for RequestValidatingDeployer {
+    async fn push(&self, ctx: &Context, req: DeployRequest) -> Result<String, Error> {
+        self.inner.push(ctx, req).await
+    }
+
+    async fn validate_request(&self, _: &Context, req: DeployValidateRequest) -> Result<(), Error> {
+        let _ = self.validated.send(req);
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn deploy_validate_request_carries_the_certificate_and_locale() {
+    let (pushed, _rx) = mpsc::unbounded_channel();
+    let (validated, mut requests) = mpsc::unbounded_channel();
+    // Behind an Arc, which has to forward the method as well.
+    let mut h = start(Plugin::new().deploy(Arc::new(RequestValidatingDeployer {
+        inner: Deployer { pushed },
+        validated,
+    })));
+    h.initialize().await;
+
+    h.call(
+        method::DEPLOY_VALIDATE,
+        json!({
+            "kind": "mycdn",
+            "config": {"zone_id": "zone_123"},
+            "certificate": {
+                "name": "example.com",
+                "domains": ["example.com", "www.example.com"],
+                "certificate_pem": "LEAF",
+                "not_after": "2026-12-20T08:15:00Z",
+            },
+            "locale": "zh_CN",
+        }),
+    )
+    .await
+    .unwrap();
+    let got = requests.recv().await.unwrap();
+    assert_eq!(got.kind, "mycdn");
+    assert_eq!(got.config["zone_id"], "zone_123");
+    assert_eq!(got.locale, "zh_CN");
+    let cert = got.certificate.unwrap();
+    assert_eq!(cert.name, "example.com");
+    assert_eq!(cert.domains, ["example.com", "www.example.com"]);
+    assert_eq!(cert.certificate_pem, "LEAF");
+    assert_eq!(cert.not_after, "2026-12-20T08:15:00Z");
+
+    // An older host sends neither field.
+    h.call(
+        method::DEPLOY_VALIDATE,
+        json!({"kind": "mycdn", "config": {"zone_id": "zone_123"}}),
+    )
+    .await
+    .unwrap();
+    let got = requests.recv().await.unwrap();
+    assert_eq!(got.certificate, None);
+    assert_eq!(got.locale, "");
 }
 
 #[test]

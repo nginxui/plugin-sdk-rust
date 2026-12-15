@@ -35,7 +35,7 @@ mod util;
 
 pub use blocklist::{BlocklistHandler, BlocklistRequest, BlocklistResult};
 pub use context::Context;
-pub use deploy::{full_chain_pem, DeployHandler, DeployRequest};
+pub use deploy::{full_chain_pem, DeployHandler, DeployRequest, DeployValidateRequest};
 pub use discovery::{unknown_service, DiscoveryHandler, DiscoveryRequest, DiscoveryResult};
 pub use dns01::{Dns01Handler, Dns01Request};
 pub use grpc::{MAX_GRPC_MESSAGE_BYTES, RPC_SOCKET_NAME};
