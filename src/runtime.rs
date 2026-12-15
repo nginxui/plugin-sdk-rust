@@ -23,7 +23,7 @@ use crate::options::{Env, Options};
 use crate::plugin::{ConfigureFn, Plugin, ShutdownFn};
 use crate::protocol::{
     method, transport, ConfigureParams, EmptyResult, Error, InitializeParams, InitializeResult,
-    API_VERSION,
+    SettingsTestParams, API_VERSION,
 };
 
 /// Bounds how long `plugin.shutdown` waits for the capability calls that are
@@ -273,6 +273,20 @@ fn build_handlers(
         method::CONFIGURE.to_owned(),
         bind(rt, |rt, ctx, params| rt.on_configure(ctx, params)),
     );
+    if let Some(test_settings) = plugin.test_settings {
+        // The candidate settings are neither stored in the host view nor
+        // passed to the configure hook.
+        handlers.insert(
+            method::SETTINGS_TEST.to_owned(),
+            Arc::new(move |ctx, params| {
+                let test_settings = test_settings.clone();
+                Box::pin(async move {
+                    let params: SettingsTestParams = decode(strip_nulls(params))?;
+                    encode(test_settings(ctx, params.settings).await?)
+                })
+            }),
+        );
+    }
     handlers.insert(
         method::SHUTDOWN.to_owned(),
         bind(rt, |rt, ctx, params| rt.on_shutdown(ctx, params)),

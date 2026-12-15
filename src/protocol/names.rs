@@ -6,6 +6,10 @@ pub mod method {
     pub const INITIALIZED: &str = "plugin.initialized";
     /// Lifecycle, request: new settings.
     pub const CONFIGURE: &str = "plugin.configure";
+    /// Lifecycle, request: test candidate settings without applying them.
+    /// Optional, sent to a plugin whose manifest declares
+    /// `settings_schema.test`.
+    pub const SETTINGS_TEST: &str = "plugin.settings.test";
     /// Lifecycle, request: liveness probe.
     pub const PING: &str = "plugin.ping";
     /// Lifecycle, request: finish in-flight work.

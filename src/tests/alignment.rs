@@ -51,6 +51,8 @@ fn alignments() -> Vec<Alignment> {
         align!(p::InitializeParams, "PluginInitializeRequest"),
         align!(p::InitializeResult, "PluginInitializeResponse"),
         align!(p::ConfigureParams, "PluginConfigureRequest"),
+        align!(p::SettingsTestParams, "PluginSettingsTestRequest"),
+        align!(p::SettingsTestResult, "PluginSettingsTestResponse"),
         // host.rs
         align!(p::HostLogParams, "HostLogRequest"),
         align!(p::HostKvGetParams, "HostKVGetRequest"),
@@ -126,6 +128,7 @@ fn alignments() -> Vec<Alignment> {
         align!(p::StorageDeleteParams, "StorageDeleteRequest"),
         // deploy.rs
         align!(p::DeployValidateParams, "DeployValidateRequest"),
+        align!(p::DeployCertificateContext, "DeployCertificateContext"),
         align!(p::DeployPushParams, "DeployPushRequest"),
         align!(p::DeployCertificate, "DeployCertificate"),
         align!(p::DeployPushResult, "DeployPushResponse"),
@@ -165,6 +168,7 @@ fn alignments() -> Vec<Alignment> {
         align!(p::Dns01ProviderMethod, "DNS01ProviderMethod"),
         align!(p::ManifestHttp, "ManifestHTTP"),
         align!(p::SettingsSchema, "SettingsSchema"),
+        align!(p::SettingsTest, "SettingsTest"),
         align!(p::SettingsField, "SettingsField"),
         align!(p::SettingsOption, "SettingsOption"),
         align!(p::ManifestNotify, "ManifestNotify"),
@@ -421,6 +425,7 @@ fn method_names_match_proto() {
     let requests = [
         method::INITIALIZE,
         method::CONFIGURE,
+        method::SETTINGS_TEST,
         method::PING,
         method::SHUTDOWN,
         method::DNS01_PRESENT,

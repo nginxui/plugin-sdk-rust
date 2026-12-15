@@ -9,7 +9,7 @@ use super::harness::{start, WAIT};
 use crate::protocol::{
     capability, code, event, log_source, log_type, method, Dns01CheckParams, Dns01CheckResult,
     Dns01OptionsParams, Dns01OptionsResult, Dns01ValidateParams, Error, EventNotification,
-    HostActivitySetParams, HostLogFile, HostLogsListResult, Settings,
+    HostActivitySetParams, HostLogFile, HostLogsListResult, Settings, SettingsTestResult,
 };
 use crate::{Context, Dns01Handler, Dns01Request, HostError, Level, Plugin};
 
@@ -569,6 +569,64 @@ async fn null_members_mean_their_defaults() {
     h.call(method::CONFIGURE, ()).await.unwrap();
     assert!(recv(&mut configured, "configure").await.is_empty());
     let _ = Value::Null;
+}
+
+#[tokio::test]
+async fn settings_test_reaches_the_handler_without_configuring() {
+    let (tx, mut configured) = mpsc::unbounded_channel::<Settings>();
+    let plugin = Plugin::new()
+        .configure(move |_ctx, settings| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send(settings);
+                Ok(())
+            }
+        })
+        .test_settings(|_ctx, settings| async move {
+            let url = settings.get("url").and_then(Value::as_str).unwrap_or("");
+            if url.is_empty() {
+                return Err(Error::invalid_config("url", "url is required"));
+            }
+            Ok(SettingsTestResult {
+                ok: true,
+                message: format!("reached {url}"),
+            })
+        });
+    let mut h = start(plugin);
+    h.initialize().await;
+
+    let res = h
+        .call(
+            method::SETTINGS_TEST,
+            json!({"settings": {"url": "https://example.com"}}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        res,
+        json!({"ok": true, "message": "reached https://example.com"})
+    );
+
+    let err = h
+        .call(method::SETTINGS_TEST, json!({"settings": null}))
+        .await
+        .unwrap_err();
+    assert_eq!(err.field(), Some("url"));
+    assert!(
+        configured.try_recv().is_err(),
+        "a settings test must not configure the plugin"
+    );
+}
+
+#[tokio::test]
+async fn settings_test_is_method_not_found_without_a_handler() {
+    let mut h = start(Plugin::new());
+    h.initialize().await;
+    let err = h
+        .call(method::SETTINGS_TEST, json!({"settings": {}}))
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, code::METHOD_NOT_FOUND);
 }
 
 #[tokio::test]

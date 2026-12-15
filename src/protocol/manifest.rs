@@ -33,6 +33,9 @@ pub struct Manifest {
     /// Short description.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
+    /// Who the plugin is by. Informational.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub author: String,
     /// Homepage of the plugin.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub homepage_url: String,
@@ -622,6 +625,11 @@ pub mod configuration_field {
     pub const NUMBER: &str = "number";
     /// A switch.
     pub const BOOL: &str = "bool";
+    /// A list of strings. Its value is one config string holding a JSON array
+    /// of strings, such as `["a","b"]`. Released nginx-ui versions reject a
+    /// manifest that uses it: set `min_nginx_ui_version` to the first release
+    /// that supports it.
+    pub const LIST: &str = "list";
 }
 
 /// The metadata block of the `mcp` capability.
@@ -661,6 +669,29 @@ pub struct SettingsSchema {
     pub footer: String,
     /// The fields.
     pub settings: Vec<SettingsField>,
+    /// Declares that the plugin serves `plugin.settings.test`. `None` means
+    /// it does not, and the host never sends the method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub test: Option<SettingsTest>,
+}
+
+/// Tunes `plugin.settings.test`. Every field is optional.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+#[non_exhaustive]
+pub struct SettingsTest {
+    /// How long the host waits for the answer. 0 means
+    /// [`settings_test_timeout::DEFAULT_SECONDS`].
+    #[serde(skip_serializing_if = "is_zero_i32")]
+    pub timeout_seconds: i32,
+}
+
+/// Bounds of [`SettingsTest::timeout_seconds`].
+pub mod settings_test_timeout {
+    /// Used when the manifest declares none.
+    pub const DEFAULT_SECONDS: i32 = 15;
+    /// The longest timeout.
+    pub const MAX_SECONDS: i32 = 60;
 }
 
 /// One entry of [`SettingsSchema`].
@@ -686,6 +717,14 @@ pub struct SettingsField {
     /// The field must be filled in.
     #[serde(skip_serializing_if = "is_false")]
     pub required: bool,
+    /// Keys of the settings a secret is bound to, for a `secret` field only.
+    /// `plugin.settings.test` receives the stored secret only while every
+    /// setting it is bound to still has its saved value; empty means every
+    /// other setting. Saving keeps the stored secret only while every setting
+    /// listed here keeps its saved value; empty leaves saving unrestricted. A
+    /// newly entered secret is always accepted.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bound_to: Vec<String>,
 }
 
 /// A choice of a select field.
