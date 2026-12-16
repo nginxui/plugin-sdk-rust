@@ -756,4 +756,4 @@ nginx-ui plugin conformance target/plugin-package --transport grpc
 
 ## License
 
-AGPL-3.0. See the `LICENSE` file.
+MIT. See the `LICENSE` file.
