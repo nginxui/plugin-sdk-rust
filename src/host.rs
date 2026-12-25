@@ -62,8 +62,8 @@ pub struct Info {
     pub plugin_id: String,
     /// From `NGINX_UI_PLUGIN_API_VERSION`.
     pub api_version: i32,
-    /// From `NGINX_UI_PLUGIN_DATA_DIR`, the only writable directory the
-    /// plugin owns.
+    /// From `NGINX_UI_PLUGIN_DATA_DIR`, a directory only this plugin may
+    /// write to. Keep its state here.
     pub data_dir: PathBuf,
     /// From `NGINX_UI_VERSION`, refined by the handshake.
     pub host_version: String,

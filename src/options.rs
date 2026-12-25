@@ -8,7 +8,7 @@ pub mod env {
     pub const PLUGIN_ID: &str = "NGINX_UI_PLUGIN_ID";
     /// The protocol version the host speaks.
     pub const PLUGIN_API_VERSION: &str = "NGINX_UI_PLUGIN_API_VERSION";
-    /// The only directory the plugin may write to.
+    /// A directory only this plugin may write to. Keep its state here.
     pub const PLUGIN_DATA_DIR: &str = "NGINX_UI_PLUGIN_DATA_DIR";
     /// The host version.
     pub const HOST_VERSION: &str = "NGINX_UI_VERSION";
